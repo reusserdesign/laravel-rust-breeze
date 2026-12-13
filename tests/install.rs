@@ -276,3 +276,20 @@ fn installing_html_publishes_views_and_the_minijinja_feature() {
         "the html stack doesn't share the user with Inertia pages"
     );
 }
+
+#[test]
+fn installing_api_publishes_json_handlers_and_the_frontend_url() {
+    let app = fixture();
+    app.install(Stack::Api, false);
+
+    assert!(app.exists("src/http/handlers/users.rs"));
+    assert!(!app.exists("resources/js/pages/auth/Login.tsx"));
+    assert_contains(&app.read("src/config/cors.rs"), "credentials: true", "cors.rs");
+    assert_contains(
+        &app.read(".env.example"),
+        "\nFRONTEND_URL=http://localhost:3000\n",
+        ".env.example",
+    );
+    assert_contains(&app.read("src/http/handlers/mod.rs"), "pub mod users;", "mod.rs");
+    assert!(!app.read("package.json").contains("headlessui"));
+}
