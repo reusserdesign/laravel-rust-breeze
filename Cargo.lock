@@ -1587,7 +1587,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-rust-breeze"
-version = "0.0.0"
+version = "0.3.0"
 dependencies = [
  "laravel-rust",
  "laravel-rust-breeze",
