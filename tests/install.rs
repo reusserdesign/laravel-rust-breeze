@@ -293,3 +293,32 @@ fn installing_api_publishes_json_handlers_and_the_frontend_url() {
     assert_contains(&app.read("src/http/handlers/mod.rs"), "pub mod users;", "mod.rs");
     assert!(!app.read("package.json").contains("headlessui"));
 }
+
+#[test]
+fn the_breeze_binary_installs_a_stack() {
+    let app = fixture();
+
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_breeze"))
+        .args(["install", "api", "--skip-npm", "--dir"])
+        .arg(&app.0)
+        .output()
+        .unwrap();
+
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert_contains(
+        &String::from_utf8_lossy(&output.stdout),
+        "Breeze scaffolding installed successfully.",
+        "the output",
+    );
+    assert!(app.exists("src/http/handlers/users.rs"));
+
+    let usage = std::process::Command::new(env!("CARGO_BIN_EXE_breeze"))
+        .output()
+        .unwrap();
+    assert!(!usage.status.success());
+    assert_contains(
+        &String::from_utf8_lossy(&usage.stderr),
+        "usage: breeze install",
+        "the usage",
+    );
+}

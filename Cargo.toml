@@ -14,6 +14,10 @@ categories = ["web-programming", "authentication", "command-line-utilities"]
 name = "laravel_breeze"
 path = "src/lib.rs"
 
+[[bin]]
+name = "breeze"
+path = "src/bin/breeze.rs"
+
 [features]
 # The `route_is` template function, which the html stack's navigation uses.
 minijinja = ["laravel-rust/minijinja"]

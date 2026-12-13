@@ -6,12 +6,16 @@
 //! PHP original, it publishes the handlers, routes, pages, and tests into your application, so you
 //! own and can customize all of that code.
 //!
-//! Register [`Breeze`] in `src/app.rs`, then scaffold a stack from your application's root
-//! directory:
+//! Install the command line tool and scaffold a stack from your application's root directory:
 //!
 //! ```shell
-//! laravel breeze:install react
+//! cargo install laravel-rust-breeze
+//! breeze install react
 //! ```
+//!
+//! The installer adds the crate to `Cargo.toml` and registers [`Breeze`] in `src/app.rs`. Once
+//! it is registered, you may also run the installer through your application with
+//! `laravel breeze:install react`.
 //!
 //! The crate stays installed after scaffolding, because it provides what Laravel for Rust
 //! doesn't:
