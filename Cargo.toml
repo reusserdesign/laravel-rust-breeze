@@ -1,0 +1,23 @@
+[package]
+name = "laravel-rust-breeze"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Laravel Breeze for Laravel for Rust: login, registration, password reset, email verification, and profile scaffolding with React, Vue, HTML, or API stacks."
+license = "MIT"
+repository = "https://github.com/reusserdesign/laravel-rust-breeze"
+readme = "README.md"
+keywords = ["laravel", "authentication", "breeze", "scaffolding", "inertia"]
+categories = ["web-programming", "authentication", "command-line-utilities"]
+
+[lib]
+name = "laravel_breeze"
+path = "src/lib.rs"
+
+[dependencies]
+laravel-rust = { version = "0.3.0", default-features = false }
+
+[dev-dependencies]
+laravel-rust = { version = "0.3.0", default-features = false, features = ["database-sqlite"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
