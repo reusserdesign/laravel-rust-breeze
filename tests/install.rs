@@ -218,3 +218,29 @@ async fn the_install_command_runs_through_the_application() {
 
     assert!(app.exists("src/http/handlers/sessions.rs"));
 }
+
+#[test]
+fn installing_vue_replaces_the_react_entry_point_and_pages() {
+    let app = fixture();
+    app.install(Stack::Vue, false);
+
+    assert!(app.exists("resources/js/app.ts"));
+    assert!(app.exists("resources/js/pages/Error.vue"));
+    for rel in [
+        "resources/js/app.tsx",
+        "resources/js/pages/Welcome.tsx",
+        "resources/js/pages/Error.tsx",
+        "resources/js/welcome",
+    ] {
+        assert!(!app.exists(rel), "{rel} wasn't removed");
+    }
+
+    let vite = app.read("vite.config.ts");
+    assert_contains(&vite, "import vue from '@vitejs/plugin-vue';", "vite.config.ts");
+    assert_contains(&vite, "input: 'resources/js/app.ts'", "vite.config.ts");
+    assert!(!vite.contains("react"), "vite.config.ts still uses React:\n{vite}");
+
+    let package = app.read("package.json");
+    assert_contains(&package, "\"vue\": \"^3.5.47\"", "package.json");
+    assert!(!package.contains("\"react\""), "package.json still has React");
+}
