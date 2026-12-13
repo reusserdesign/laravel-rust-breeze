@@ -10,14 +10,20 @@
 //!
 //! - [`require_password`], Laravel's `password.confirm` middleware, and [`confirm_password`],
 //!   which the confirm password page calls.
+//! - With the `minijinja` feature, the `route_is` template function, which the html stack's
+//!   navigation uses to highlight the current page.
 //! - [`frontend_url`], which the api stack's handlers use to send users to a separate frontend.
 
 mod breeze;
 mod config;
 mod confirm;
+#[cfg(feature = "minijinja")]
+mod route_is;
 
 pub use breeze::Breeze;
 pub use config::{BreezeConfig, frontend_url};
 pub use confirm::{
     CONFIRMED_AT, confirm_password, password_confirmed_within, require_password, require_password_within,
 };
+#[cfg(feature = "minijinja")]
+pub use route_is::{matches as route_matches, share_route};
