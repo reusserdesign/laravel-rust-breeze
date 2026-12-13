@@ -1,0 +1,48 @@
+{% extends "layouts.guest" %}
+
+{% from "components.input-error" import input_error %}
+{% from "components.input-label" import input_label %}
+{% from "components.primary-button" import primary_button %}
+{% from "components.text-input" import text_input %}
+
+{% block content %}
+    <form method="POST" action="{{ route("registrations::store") }}">
+        {{ csrf_field() }}
+
+        <!-- Name -->
+        <div>
+            {{ input_label("name", "Name") }}
+            {{ text_input({"id": "name", "class": "block mt-1 w-full", "type": "text", "name": "name", "value": old("name"), "required": true, "autofocus": true, "autocomplete": "name"}) }}
+            {{ input_error(error("name")) }}
+        </div>
+
+        <!-- Email Address -->
+        <div class="mt-4">
+            {{ input_label("email", "Email") }}
+            {{ text_input({"id": "email", "class": "block mt-1 w-full", "type": "email", "name": "email", "value": old("email"), "required": true, "autocomplete": "username"}) }}
+            {{ input_error(error("email")) }}
+        </div>
+
+        <!-- Password -->
+        <div class="mt-4">
+            {{ input_label("password", "Password") }}
+            {{ text_input({"id": "password", "class": "block mt-1 w-full", "type": "password", "name": "password", "required": true, "autocomplete": "new-password"}) }}
+            {{ input_error(error("password")) }}
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="mt-4">
+            {{ input_label("password_confirmation", "Confirm Password") }}
+            {{ text_input({"id": "password_confirmation", "class": "block mt-1 w-full", "type": "password", "name": "password_confirmation", "required": true, "autocomplete": "new-password"}) }}
+            {{ input_error(error("password_confirmation")) }}
+        </div>
+
+        <div class="flex items-center justify-end mt-4">
+            <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route("sessions::create") }}">
+                Already registered?
+            </a>
+
+            {{ primary_button("Register", {"class": "ms-4"}) }}
+        </div>
+    </form>
+{% endblock %}

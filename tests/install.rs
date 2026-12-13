@@ -244,3 +244,35 @@ fn installing_vue_replaces_the_react_entry_point_and_pages() {
     assert_contains(&package, "\"vue\": \"^3.5.47\"", "package.json");
     assert!(!package.contains("\"react\""), "package.json still has React");
 }
+
+#[test]
+fn installing_html_publishes_views_and_the_minijinja_feature() {
+    let app = fixture();
+    app.install(Stack::Html, false);
+
+    assert_contains(
+        &app.read("src/http/handlers/sessions.rs"),
+        "view(\"auth.login\"",
+        "sessions.rs",
+    );
+    assert_contains(
+        &app.read("resources/views/layouts/navigation.html"),
+        "route_is(",
+        "navigation.html",
+    );
+    assert!(app.exists("resources/js/breeze.ts"));
+    assert!(app.exists("tests/welcome.rs"));
+
+    assert_contains(
+        &app.read("vite.config.ts"),
+        "input: ['resources/js/app.tsx', 'resources/css/app.css', 'resources/js/breeze.ts'],",
+        "vite.config.ts",
+    );
+    assert_contains(&app.read("Cargo.toml"), "features = [\"minijinja\"]", "Cargo.toml");
+    assert_contains(&app.read("package.json"), "\"alpinejs\": \"^3.17.6\"", "package.json");
+    assert!(
+        !app.read("src/http/middleware/handle_inertia_requests.rs")
+            .contains("auth =>"),
+        "the html stack doesn't share the user with Inertia pages"
+    );
+}

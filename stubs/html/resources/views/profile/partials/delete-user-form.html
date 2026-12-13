@@ -1,0 +1,106 @@
+{% from "components.danger-button" import danger_button %}
+{% from "components.input-error" import input_error %}
+{% from "components.input-label" import input_label %}
+{% from "components.secondary-button" import secondary_button %}
+{% from "components.text-input" import text_input %}
+{% set failed = error("password", form="userDeletion") %}
+<section class="space-y-6">
+    <header>
+        <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+            Delete Account
+        </h2>
+
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.
+        </p>
+    </header>
+
+    {{ danger_button("Delete Account", {"type": "button", "x-data": "", "x-on:click.prevent": "$dispatch('open-modal', 'confirm-user-deletion')"}) }}
+
+    <!-- Modal -->
+    <div
+        x-data="{
+            show: {{ "true" if failed else "false" }},
+            focusables() {
+                // All focusable element types...
+                let selector = 'a, button, input:not([type=\'hidden\']), textarea, select, details, [tabindex]:not([tabindex=\'-1\'])'
+                return [...$el.querySelectorAll(selector)]
+                    // All non-disabled elements...
+                    .filter(el => ! el.hasAttribute('disabled'))
+            },
+            firstFocusable() { return this.focusables()[0] },
+            lastFocusable() { return this.focusables().slice(-1)[0] },
+            nextFocusable() { return this.focusables()[this.nextFocusableIndex()] || this.firstFocusable() },
+            prevFocusable() { return this.focusables()[this.prevFocusableIndex()] || this.lastFocusable() },
+            nextFocusableIndex() { return (this.focusables().indexOf(document.activeElement) + 1) % (this.focusables().length + 1) },
+            prevFocusableIndex() { return Math.max(0, this.focusables().indexOf(document.activeElement)) -1 },
+        }"
+        x-init="$watch('show', value => {
+            if (value) {
+                document.body.classList.add('overflow-y-hidden');
+                setTimeout(() => firstFocusable().focus(), 100)
+            } else {
+                document.body.classList.remove('overflow-y-hidden');
+            }
+        })"
+        x-on:open-modal.window="$event.detail == 'confirm-user-deletion' ? show = true : null"
+        x-on:close-modal.window="$event.detail == 'confirm-user-deletion' ? show = false : null"
+        x-on:close.stop="show = false"
+        x-on:keydown.escape.window="show = false"
+        x-on:keydown.tab.prevent="$event.shiftKey || nextFocusable().focus()"
+        x-on:keydown.shift.tab.prevent="prevFocusable().focus()"
+        x-show="show"
+        class="fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50"
+        style="display: {{ "block" if failed else "none" }};"
+    >
+        <div
+            x-show="show"
+            class="fixed inset-0 transform transition-all"
+            x-on:click="show = false"
+            x-transition:enter="ease-out duration-300"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="ease-in duration-200"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+        >
+            <div class="absolute inset-0 bg-gray-500 dark:bg-gray-900 opacity-75"></div>
+        </div>
+
+        <div
+            x-show="show"
+            class="relative mb-6 bg-white dark:bg-gray-800 rounded-lg overflow-hidden shadow-xl transform transition-all sm:w-full sm:max-w-2xl sm:mx-auto"
+            x-transition:enter="ease-out duration-300"
+            x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+            x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave="ease-in duration-200"
+            x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+        >
+            <form method="post" action="{{ route("profile::destroy") }}" class="p-6">
+                {{ csrf_field() }}
+                <input type="hidden" name="_method" value="DELETE">
+
+                <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+                    Are you sure you want to delete your account?
+                </h2>
+
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                    Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.
+                </p>
+
+                <div class="mt-6">
+                    {{ input_label("password", "Password", class="sr-only") }}
+                    {{ text_input({"id": "password", "name": "password", "type": "password", "class": "mt-1 block w-3/4", "placeholder": "Password"}) }}
+                    {{ input_error(failed) }}
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    {{ secondary_button("Cancel", {"x-on:click": "$dispatch('close')"}) }}
+
+                    {{ danger_button("Delete Account", {"class": "ms-3"}) }}
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
