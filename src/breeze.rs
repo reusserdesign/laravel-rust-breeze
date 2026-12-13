@@ -4,7 +4,7 @@ use laravel::config::{Config, Env};
 use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
 
-/// The Breeze package. Register it in `src/app.rs`:
+/// The Breeze package. Register it in `src/app.rs`, which `breeze:install` does for you:
 ///
 /// ```ignore
 /// Application::configure()
@@ -13,8 +13,8 @@ use laravel::foundation::ServiceProvider;
 ///     })
 /// ```
 ///
-/// It reads [`BreezeConfig`](crate::BreezeConfig) from the environment and, with the `minijinja`
-/// feature, registers the `route_is` template function.
+/// It reads [`BreezeConfig`](crate::BreezeConfig) from the environment, registers the
+/// `breeze:install` command and, with the `minijinja` feature, the `route_is` template function.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Breeze;
 
@@ -23,8 +23,9 @@ impl ServiceProvider for Breeze {
         config.discover(env!("CARGO_CRATE_NAME"), env);
     }
 
-    #[cfg_attr(not(feature = "minijinja"), allow(unused_variables))]
     fn register(&self, app: &mut Registrar) {
+        app.commands().add::<crate::console::Install>();
+
         #[cfg(feature = "minijinja")]
         {
             app.middleware().web(|web| {

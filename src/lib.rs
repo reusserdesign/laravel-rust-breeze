@@ -6,7 +6,15 @@
 //! PHP original, it publishes the handlers, routes, pages, and tests into your application, so you
 //! own and can customize all of that code.
 //!
-//! It provides what Laravel for Rust doesn't:
+//! Register [`Breeze`] in `src/app.rs`, then scaffold a stack from your application's root
+//! directory:
+//!
+//! ```shell
+//! laravel breeze:install react
+//! ```
+//!
+//! The crate stays installed after scaffolding, because it provides what Laravel for Rust
+//! doesn't:
 //!
 //! - [`require_password`], Laravel's `password.confirm` middleware, and [`confirm_password`],
 //!   which the confirm password page calls.
@@ -17,6 +25,8 @@
 mod breeze;
 mod config;
 mod confirm;
+mod console;
+pub mod install;
 #[cfg(feature = "minijinja")]
 mod route_is;
 
@@ -25,5 +35,6 @@ pub use config::{BreezeConfig, frontend_url};
 pub use confirm::{
     CONFIRMED_AT, confirm_password, password_confirmed_within, require_password, require_password_within,
 };
+pub use console::Install;
 #[cfg(feature = "minijinja")]
 pub use route_is::{matches as route_matches, share_route};
