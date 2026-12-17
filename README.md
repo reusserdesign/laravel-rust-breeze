@@ -26,7 +26,7 @@ laravel migrate
 npm run dev
 ```
 
-`breeze install` takes `--dir` to scaffold an application in another directory. The crate imports as `laravel_breeze` and needs `laravel-rust` 0.3 and Rust 1.99.
+`breeze install` takes `--dir` to scaffold an application in another directory. The crate imports as `laravel_breeze` and needs `laravel-rust` 0.4 and Rust 1.99.
 
 ## Stacks
 
