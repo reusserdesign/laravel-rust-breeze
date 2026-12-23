@@ -1,7 +1,5 @@
 //! Logs users in and out.
 
-use std::net::IpAddr;
-
 use laravel::auth::Auth;
 use laravel::hash::Password;
 use laravel::http::NoContent;
@@ -26,7 +24,7 @@ pub struct Login {
 /// Handles an incoming authentication request.
 pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Result<NoContent> {
     let limit = Limit::per_minute(5);
-    let key = throttle_key(&login.email, login.request().ip()).await?;
+    let key = throttle_key(&login.email, &login.request().ip_network()).await?;
 
     if let Err(too_many) = rate_limit::check(&key, limit).await? {
         let seconds = too_many.retry_after().as_secs().max(1);
@@ -45,13 +43,14 @@ pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
     Ok(NoContent)
 }
 
-/// The key that counts failed login attempts from `ip`: the user's ID when the email address
-/// belongs to an account, so attempts against one account share a limit however its address is
-/// spelled, or else the address itself.
-async fn throttle_key(email: &str, ip: IpAddr) -> laravel::Result<String> {
+/// The key that counts failed login attempts from `network`: the user's ID when the email
+/// address belongs to an account, so attempts against one account share a limit however its
+/// address is spelled, or else the address itself. `network` is the client's IPv4 address, or
+/// its IPv6 `/64`, so one machine can't dodge the limit by rotating through its IPv6 addresses.
+async fn throttle_key(email: &str, network: &str) -> laravel::Result<String> {
     Ok(match User::first_where(User::email.eq(email)).await? {
-        Some(user) => format!("login:user:{}|{ip}", user.id),
-        None => format!("login:{email}|{ip}"),
+        Some(user) => format!("login:user:{}|{network}", user.id),
+        None => format!("login:{email}|{network}"),
     })
 }
 

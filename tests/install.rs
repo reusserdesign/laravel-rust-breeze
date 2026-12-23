@@ -77,7 +77,11 @@ fn installing_react_publishes_the_stack_and_patches_the_application() {
 
     let sessions = app.read("src/http/handlers/sessions.rs");
     assert_contains(&sessions, "inertia::render(\"auth/Login\"", "sessions.rs");
-    assert_contains(&sessions, "format!(\"login:user:{}|{ip}\", user.id)", "sessions.rs");
+    assert_contains(
+        &sessions,
+        "format!(\"login:user:{}|{network}\", user.id)",
+        "sessions.rs",
+    );
     for rel in [
         "src/http/handlers/dashboard.rs",
         "src/http/handlers/passwords.rs",
