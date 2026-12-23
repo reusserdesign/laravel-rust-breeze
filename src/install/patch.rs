@@ -407,17 +407,17 @@ mod tests {
 
     #[test]
     fn the_dependency_is_added_and_given_the_minijinja_feature() {
-        let src = "[package]\nname = \"app\"\n\n[dependencies]\nlaravel-rust = \"0.4\"\nserde = \"1\"\n";
-        let out = add_dependency(src, "0.4", false);
-        assert!(out.contains("laravel-rust = \"0.4\"\nlaravel-rust-breeze = \"0.4\"\nserde = \"1\"\n"));
+        let src = "[package]\nname = \"app\"\n\n[dependencies]\nlaravel-rust = \"0.5\"\nserde = \"1\"\n";
+        let out = add_dependency(src, "0.5", false);
+        assert!(out.contains("laravel-rust = \"0.5\"\nlaravel-rust-breeze = \"0.5\"\nserde = \"1\"\n"));
 
-        let html = add_dependency(&out, "0.4", true);
-        assert!(html.contains("laravel-rust-breeze = { version = \"0.4\", features = [\"minijinja\"] }"));
-        assert_eq!(add_dependency(&html, "0.4", true), html);
+        let html = add_dependency(&out, "0.5", true);
+        assert!(html.contains("laravel-rust-breeze = { version = \"0.5\", features = [\"minijinja\"] }"));
+        assert_eq!(add_dependency(&html, "0.5", true), html);
 
         let path = "[dependencies]\nlaravel-rust-breeze = { path = \"../breeze\" }\n";
         assert!(
-            add_dependency(path, "0.4", true)
+            add_dependency(path, "0.5", true)
                 .contains("laravel-rust-breeze = { path = \"../breeze\", features = [\"minijinja\"] }")
         );
     }
